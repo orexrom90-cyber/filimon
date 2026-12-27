@@ -12,7 +12,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 480px}
 #bg,#air{position:absolute;inset:0;width:100%;height:100%}
 #air{pointer-events:none}
 #actor{position:absolute}
-#turn,#hop,#body,#bird{position:absolute;inset:0;width:100%;height:100%}
+#turn,#hop,#body,#bird,#floor{position:absolute;inset:0;width:100%;height:100%}
 #turn{transition:transform .5s cubic-bezier(.5,0,.3,1)}
 #hop{transform-origin:50% 86%}
 #body{transform-origin:50% 86%;animation:breathe 3.4s ease-in-out infinite}
@@ -67,24 +67,43 @@ button:focus-visible{outline:3px solid var(--lotus);outline-offset:3px;border-ra
 .txt{border:0;background:none;padding:10px 0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:#1d2a1955}
 .txt:hover{text-decoration-color:currentColor}
 .acts{display:flex;gap:24px;margin-top:4px}
+#tabs{display:none}
 #bar{position:sticky;bottom:0;z-index:2;display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin:26px -30px 0;padding:14px 30px max(16px,env(safe-area-inset-bottom));background:linear-gradient(#0000,var(--tint) 26%)}
 #bar button{min-height:56px;border-radius:16px;border:2px solid var(--moss);font-size:21px;line-height:1.05;padding:6px 10px;background:#fff;transition:transform .25s var(--spring),background-color .3s}
 #bar #save{background:var(--moss);color:#fff}
 #bar button:hover{transform:translateY(-2px)}#bar button:active{transform:scale(.97)}
-.flyer{position:fixed;left:0;top:0;z-index:9;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 5px #1d2a1930)}
+.flyer{position:absolute;left:0;top:0;z-index:9;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 5px #1d2a1930)}
 @media(max-width:1080px){main{grid-template-columns:minmax(0,1fr) 400px}#sheet{padding-inline:22px}#bar{margin-inline:-22px;padding-inline:22px}h1{font-size:26px}}
-@media(max-width:760px){main{display:block}#stage{height:46vh;height:46dvh;z-index:3}#sheet{padding:20px 16px 0}#sheet::before{display:none}
+@media(max-width:760px){
+ main{display:block}
+ #stage{position:relative;height:min(48vh,104vw);height:min(48svh,104vw)}
  #stage::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:14px;background:radial-gradient(circle at 50% 7px,var(--tint) 6px,#0000 6.6px) 0 0/18px 14px repeat-x}
- #looks{display:flex;overflow-x:auto;gap:10px;margin:14px -16px 0;padding:8px 16px 12px;scrollbar-width:none}.stamp{flex:0 0 104px}#poses .piece{font-size:14px}#dots{grid-template-columns:repeat(6,46px);justify-content:space-between;gap:12px 8px}#bar{margin-inline:-16px;padding-inline:16px;z-index:4}}
+ #sheet{display:flex;flex-direction:column;padding:16px 16px 0}#sheet::before{display:none}
+ h1{order:-2;font-size:min(25px,6.6vw);margin-bottom:4px}h1+p{order:4;font-size:17px;text-align:center;margin:0;padding-bottom:max(22px,env(safe-area-inset-bottom))}
+ #tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;order:-1}
+ #tabs button{position:relative;min-height:44px;padding:4px 0;font-size:17px;border:2px solid #1d2a1922;border-radius:13px;background:#ffffff80;transition:background-color .25s,color .25s}
+ #tabs button[aria-pressed=true]{background:var(--moss);border-color:var(--moss);color:#fff}
+ #tabs .has::after{content:"";position:absolute;right:5px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--lotus)}
+ .tab,#looks{display:none}.tab.cur{display:block;min-height:222px;animation:tab .3s ease-out}.tab h2{display:none}
+ #looks.cur{display:grid;grid-template-columns:repeat(3,92px);justify-content:center;gap:8px 18px;margin:12px 0 0;padding:0}
+ #groups{display:contents}.g.cur{margin-top:12px}.tab[data-tab="Поза"],.tab[data-tab="Фон"]{margin-top:14px}
+ .g div,.g.w div{grid-template-columns:repeat(3,1fr)}.g .piece i,.g.w .piece i{height:88px}.g .piece img,.g.w .piece img{max-height:80px}
+ #poses .piece{font-size:15px}
+ #dots{grid-template-columns:repeat(5,48px);justify-content:space-between;gap:14px 8px}.dot{max-width:48px}
+ .acts{order:2;justify-content:center;margin-top:10px}
+ #bar{order:3;position:static;margin:6px 0 0;padding:0 0 12px;background:none}
+}
+@keyframes tab{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <main><section id="stage" data-pose="stand" aria-label="Филимон"><canvas id="bg"></canvas><canvas id="air"></canvas>
-<div id="actor"><img id="shadow" alt=""><div id="turn"><div id="hop"><div id="body"><canvas id="bird" width="1200" height="1200" role="img" aria-label="Воробей Филимон"></canvas></div></div></div><button id="poke" aria-label="Погладить Филимона"></button></div></section>
+<div id="actor"><img id="shadow" alt=""><div id="turn"><canvas id="floor" width="1200" height="1200"></canvas><div id="hop"><div id="body"><canvas id="bird" width="1200" height="1200" role="img" aria-label="Воробей Филимон"></canvas></div></div></div><button id="poke" aria-label="Погладить Филимона"></button></div></section>
 <section id="sheet"><h1>Гардероб Филимона</h1><p>Нажмите на вещь, и воробей её наденет. Нажмите ещё раз, и снимет.</p>
-<div id="looks" role="group" aria-label="Готовые наряды"></div>
-<h2>Поза</h2><div id="poses"></div><div class="acts"><button class="txt" id="flip">Повернуть</button><button class="txt" id="strip">Снять всё</button></div>
+<div id="looks" class="tab" data-tab="Наряды" role="group" aria-label="Готовые наряды"></div>
+<div id="tabs" role="group" aria-label="Что поменять"></div>
+<div class="tab" data-tab="Поза"><h2>Поза</h2><div id="poses"></div></div><div class="acts"><button class="txt" id="flip">Повернуть</button><button class="txt" id="strip">Снять всё</button></div>
 <div id="groups"></div>
-<h2>Фон</h2><div id="dots"></div>
+<div class="tab" data-tab="Фон"><h2>Фон</h2><div id="dots"></div></div>
 <div id="bar"><button id="luck">Удиви меня</button><button id="save" aria-live="polite">Сохранить картинку</button></div></section></main>
 <script>window.PACK={};/*PACK*/</script>
 <script>{
@@ -101,7 +120,8 @@ const pack=k=>packs[k]??=PACK[k]?Promise.resolve(PACK[k]):new Promise((r,x)=>{co
 const pic=(key,src)=>pics[key]??=new Promise((r,x)=>{const m=new Image;m.onload=()=>r(m);m.onerror=x;m.src=src});
 const layer=async(p,i)=>{const L=(await pack(p))[i];return L?{m:await pic(p+i,L[4]),x:L[0],y:L[1],w:L[2],h:L[3],src:L[4]}:null};
 const ready={};                                                   // уже раскодированные слои
-const EXTRA={warm:['fx0','fx1','fx2'],chirp:['fx0','alt']};
+const EXTRA={warm:['fx0','fx1','fx2'],chirp:['fx0','alt'],peck:['fx0']};
+const DOWN={peck:1,chirp:1},aside=(i,p=S.pose)=>!!DOWN[p]&&GROUP[i]==='В клюв';      // клюв занят: вещь лежит рядом
 const load=async(p,items)=>{await Promise.all(['base','blink',...EXTRA[p]||[],...items].map(async i=>{ready[p+i]??=await layer(p,i)}))};
 
 /* ---------- фон: новый пейзаж зарисовывает старый штрихами ---------- */
@@ -146,13 +166,15 @@ const cv=$('bird'),cx=cv.getContext('2d');let lids=false,frame=0,beak=false,ghos
 const put=(c,o)=>{if(o)c.drawImage(o.m,o.x,o.y)};
 function paint(c=cx,wink=lids,still=calm){c.clearRect(0,0,1200,1200);
   if(ghost&&c===cx){c.globalAlpha=1-ghostA}
-  put(c,ready[S.pose+(S.pose==='chirp'&&!beak&&!still?'alt':'base')]);if(S.pose==='warm')put(c,ready['warmfx'+frame]);if(S.pose==='chirp'&&still)put(c,ready.chirpfx0);if(wink)put(c,ready[S.pose+'blink']);for(const i of ORDER)if(shown.has(i))put(c,ready[S.pose+i]);
+  put(c,ready[S.pose+(S.pose==='chirp'&&!beak&&!still?'alt':'base')]);if(S.pose==='chirp'&&still)put(c,ready.chirpfx0);if(wink)put(c,ready[S.pose+'blink']);for(const i of ORDER)if(shown.has(i)&&!aside(i))put(c,ready[S.pose+i]);if(c===cx)ground();
   if(ghost&&c===cx){c.globalAlpha=ghostA;c.drawImage(ghost,0,0);c.globalAlpha=1}}
+const fl=$('floor').getContext('2d');
+function ground(c=fl){if(c===fl)c.clearRect(0,0,1200,1200);if(S.pose==='warm')put(c,ready['warmfx'+frame]);if(S.pose==='peck')put(c,ready.peckfx0);for(const i of shown)if(aside(i))put(c,ready[S.pose+i])}
 async function wink(){if(S.pose==='sleep'||S.pose==='warm')return;lids=true;paint();await wait(130);lids=false;paint()}
 (async()=>{for(;;){await new Promise(r=>setTimeout(r,rnd(2400,5600)));if(!document.hidden&&!calm){await wink();if(Math.random()<.25){await wait(110);await wink()}}}})();
 /* костёр мерцает, а Филимон поёт */
-if(!calm)setInterval(()=>{if(S.pose==='warm'&&!document.hidden){frame=(frame+1)%3;paint()}},170);
-const toss=(src,x,y,z,k,ms)=>{const m=new Image;m.src=src;m.alt='';m.className='flyer';m.style.cssText+=`left:${x}px;top:${y}px;width:${z}px`;document.body.append(m);m.animate(k,{duration:ms,fill:'both'}).onfinish=()=>m.remove()};
+if(!calm)setInterval(()=>{if(S.pose==='warm'&&!document.hidden){frame=(frame+1)%3;ground()}},170);
+const toss=(src,x,y,z,k,ms)=>{const m=new Image;m.src=src;m.alt='';m.className='flyer';m.style.cssText+=`left:${x}px;top:${y+scrollY}px;width:${z}px`;document.body.append(m);m.animate(k,{duration:ms,fill:'both'}).onfinish=()=>m.remove()};
 function noteUp(){const b=$('actor').getBoundingClientRect(),f=S.flip?-1:1,x=b.left+b.width*(S.flip?.7:.24),y=b.top+b.height*.3,w=b.width;
   toss(D.bits[pick(['note','note2'])],x,y,w*rnd(.065,.09),[{transform:'scale(.2)',opacity:0},{transform:`translate(${-f*w*.05}px,${-w*.06}px) rotate(${-8*f}deg)`,opacity:1,offset:.22},{transform:`translate(${-f*w*rnd(.02,.12)}px,${-w*.15}px) rotate(${9*f}deg)`,opacity:1,offset:.6},{transform:`translate(${-f*w*rnd(.08,.18)}px,${-w*.25}px) rotate(${-6*f}deg)`,opacity:0}],1700)}
 let ac;const tweet=()=>{try{ac??=new(window.AudioContext||webkitAudioContext);ac.resume();const t=ac.currentTime+.02,o=ac.createOscillator(),g=ac.createGain(),f=rnd(3300,3900);o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.35,t+.035);o.frequency.exponentialRampToValueAtTime(f*.78,t+.11);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+.125);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.14)}catch(e){}};
@@ -166,7 +188,9 @@ async function pose(p){
   if(p===S.pose){jump();return}const j=++poseJob;await load(p,S.on);if(j!==poseJob)return;
   await load(p,S.on);land();jump();await wait(150);if(j!==poseJob)return;
   if(!calm){ghost=mk();ghost.width=ghost.height=1200;ghost.getContext('2d').drawImage(cv,0,0)}
-  S.pose=p;$('stage').dataset.pose=p;marks();load(p,S.on).then(()=>paint());
+  /* письмо или веточку он перекладывает: из клюва на землю и обратно */
+  const mv=[...shown].filter(i=>aside(i)!==aside(i,p)&&ready[S.pose+i]).map(i=>[i,spot(ready[S.pose+i])]);if(!calm)for(const[i]of mv)shown.delete(i);
+  S.pose=p;$('stage').dataset.pose=p;if(!calm){$('floor').animate([{opacity:0},{opacity:1}],320);for(const[i,q]of mv)on(i,{getBoundingClientRect:()=>({left:q.x,top:q.y,width:q.w,height:q.h})})}marks();load(p,S.on).then(()=>paint());
   if(calm){paint();return}const t0=performance.now();
   await new Promise(r=>{const f=t=>{if(j!==poseJob){ghost=null;return r()}ghostA=Math.max(0,1-(t-t0)/150);if(!ghostA)ghost=null;paint();ghost?requestAnimationFrame(f):r()};requestAnimationFrame(f)});
 }
@@ -176,8 +200,8 @@ const APPROACH={'На голову':[0,-.16],'На глаза':[-.12,-.02],'В �
 const land=()=>{for(const f of[...flying.values()])f()};           // мгновенно завершить все полёты
 function spot(o){const b=$('actor').getBoundingClientRect(),k=b.width/1200,up=S.pose==='fly'?b.height*.05:0;return{x:S.flip?b.right-(o.x+o.w)*k:b.left+o.x*k,y:b.top+o.y*k-up,w:o.w*k,h:o.h*k}}
 function carry(i,o,from,back){                                     // from — откуда или куда на листе
-  const t=spot(o),r=from.getBoundingClientRect(),m=new Image,s=Math.min(r.width/t.w,r.height/t.h,1.2),dx=r.left+r.width/2-t.x-t.w/2,dy=r.top+r.height/2-t.y-t.h/2,B=$('actor').offsetWidth,[ax,ay]=APPROACH[GROUP[i]],f=S.flip?-1:1,q=dx>0?1:-1;
-  m.src=o.src;m.className='flyer';m.alt='';m.style.cssText+=`left:${t.x}px;top:${t.y}px;width:${t.w}px;height:${t.h}px`;document.body.append(m);
+  let r=from.getBoundingClientRect();if(!r.width)r=(document.querySelector(`[data-t="${GROUP[i]}"]`)||$('sheet')).getBoundingClientRect();const t=spot(o),m=new Image,s=Math.min(r.width/t.w,r.height/t.h,1.2),dx=r.left+r.width/2-t.x-t.w/2,dy=r.top+r.height/2-t.y-t.h/2,B=$('actor').offsetWidth,[ax,ay]=aside(i)?[0,-.07]:APPROACH[GROUP[i]],f=S.flip?-1:1,q=dx>0?1:-1;
+  m.src=o.src;m.className='flyer';m.alt='';m.style.cssText+=`left:${t.x}px;top:${t.y+scrollY}px;width:${t.w}px;height:${t.h}px`;document.body.append(m);
   const at=(x,y,k,a)=>`translate(${x}px,${y}px) rotate(${a}deg) scale(${k*f},${k})`,near=at(ax*B*f,ay*B,1.05,-5*q);
   return[m,m.animate(back?[{transform:at(0,0,1,0),easing:'ease-out'},{transform:at(ax*B*f*.8,Math.min(ay,-.05)*B,1.03,7*q),offset:.32,easing:'ease-in'},{transform:at(dx,dy,s,16*q),opacity:.9,offset:.96},{transform:at(dx,dy,s*.9,16*q),opacity:0}]
     :[{transform:at(dx,dy,s,0),easing:'cubic-bezier(.4,0,.6,.9)'},{transform:at(dx*.45+ax*B*f*.6,dy*.45+Math.min(ay,0)*B*.8-B*.09,(s+1)/2,11*q),offset:.46,easing:'cubic-bezier(.3,.4,.5,1)'},{transform:near,offset:.78,easing:'cubic-bezier(.6,0,.9,.6)'},{transform:at(0,0,1,0)}],{duration:back?460:680,fill:'both'})]}
@@ -202,11 +226,13 @@ async function look(sc,p,items,from){
 const el=(t,c,l,h)=>{const b=document.createElement('button');b.className=c;if(l){b.title=l}b.innerHTML=h||'';return b};
 for(const[sc,n,p,it]of D.looks){const b=el('button','bare stamp',0,`<u><span><img alt="" src="${D.stamp[sc]}"></span></u><b>${n}</b>`);b.dataset.look=sc;b.onclick=()=>look(sc,p,it,b);$('looks').append(b)}
 for(const[p,n]of Object.entries(D.poses)){const b=el('button','bare piece',0,`<i><img alt="" src="${D.poseThumb[p]}"></i>${n}`);b.dataset.p=p;b.style.setProperty('--r','0deg');b.onclick=async()=>{if(p==='chirp'&&!calm)tweet();await pose(p);if(p==='chirp'&&S.pose===p)sing(true)};$('poses').append(b)}
-for(const[g,a]of D.groups){const d=document.createElement('div'),r=document.createElement('div'),h=document.createElement('h2');d.className='g'+(a.length>2?' w':'');h.textContent=g;d.append(h,r);
+for(const[g,a]of D.groups){const d=document.createElement('div'),r=document.createElement('div'),h=document.createElement('h2');d.className='tab g'+(a.length>2?' w':'');d.dataset.tab=g;h.textContent=g;d.append(h,r);
   a.forEach((i,k)=>{const b=el('button','bare piece',0,`<i><img alt="" src="${D.thumb[i]}"></i>${D.items[i]}`);b.dataset.item=i;b.style.setProperty('--r',[-4,3,-2,4,-3,2][k]+'deg');b.onclick=()=>S.on.has(i)?off(i):wear(i);r.append(b)});$('groups').append(d)}
 const back=sc=>{if(sc===S.scene)return;S.scene=sc;scene(sc);marks()};
 for(const[sc,n]of[...D.looks.map(l=>[l[0],l[1]]),...Object.entries(PLAIN).map(([k,v])=>[k,v[0]])]){const b=el('button','dot',n);b.setAttribute('aria-label',n);b.dataset.sc=sc;b.style.background=D.dot[sc]?`center/cover url(${D.dot[sc]})`:PLAIN[sc][1]||'repeating-conic-gradient(#c3cab4 0 25%,#fff 0 50%) 0/14px 14px';b.onclick=()=>back(sc);$('dots').append(b)}
-function marks(){const P=(q,f)=>document.querySelectorAll(q).forEach(b=>b.setAttribute('aria-pressed',f(b)));
+const tab=t=>{document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('cur',e.dataset.tab===t));document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))};
+for(const t of['Наряды','Поза',...D.groups.map(g=>g[0]),'Фон']){const b=el('button','',0,{'На голову':'Голова','На глаза':'Глаза','В клюв':'Клюв','На шею':'Шея','На лапы':'Лапы'}[t]||t);b.dataset.t=t;b.onclick=()=>tab(t);$('tabs').append(b)}tab('Наряды');
+function marks(){document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('has',[...S.on].some(i=>GROUP[i]===b.dataset.t)));const P=(q,f)=>document.querySelectorAll(q).forEach(b=>b.setAttribute('aria-pressed',f(b)));
   P('[data-item]',b=>S.on.has(b.dataset.item));P('[data-p]',b=>b.dataset.p===S.pose);P('[data-sc]',b=>b.dataset.sc===S.scene);
   P('[data-look]',b=>{const l=D.looks.find(l=>l[0]===b.dataset.look);return S.scene===l[0]&&l[3].length===S.on.size&&l[3].every(i=>S.on.has(i))});
   document.documentElement.style.setProperty('--tint',TINT[S.scene])}
@@ -214,9 +240,9 @@ $('flip').onclick=()=>{land();S.flip=!S.flip;$('turn').style.transform=S.flip?'s
 $('strip').onclick=async()=>{lookJob++;for(const i of[...S.on]){off(i);await wait(70)}};
 $('luck').onclick=()=>{const it=[];for(const[g,a]of D.groups)if(Math.random()<({'На голову':.95,'На глаза':.45,'В клюв':.4,'На шею':.7,'На лапы':.5,'С собой':.4}[g]))it.push(pick(a));
   look(pick(D.looks.map(l=>l[0]).filter(s=>s!==S.scene)),pick(Object.keys(D.poses).filter(p=>p!==S.pose)),it)};
-$('poke').onclick=()=>{if(S.pose==='chirp'){sing(true);return}jump();wink();if(calm)return;const b=$('actor').getBoundingClientRect();for(let i=0;i<3;i++){const m=new Image,z=b.width*rnd(.05,.075),x=b.left+b.width*rnd(.3,.65),y=b.top+b.height*rnd(.4,.6),d=rnd(-1,1)*b.width*.2;m.src=D.bits.feather;m.className='flyer';m.style.cssText+=`left:${x}px;top:${y}px;width:${z}px`;document.body.append(m);
+$('poke').onclick=()=>{if(S.pose==='chirp'){sing(true);return}jump();wink();if(calm)return;const b=$('actor').getBoundingClientRect();for(let i=0;i<3;i++){const m=new Image,z=b.width*rnd(.05,.075),x=b.left+b.width*rnd(.3,.65),y=b.top+b.height*rnd(.4,.6),d=rnd(-1,1)*b.width*.2;m.src=D.bits.feather;m.className='flyer';m.style.cssText+=`left:${x}px;top:${y+scrollY}px;width:${z}px`;document.body.append(m);
   m.animate([{transform:'scale(.3)',opacity:0},{transform:`translate(${d*.6}px,${-b.height*.13}px) rotate(${rnd(-90,90)}deg)`,opacity:1,offset:.25,easing:'ease-in-out'},{transform:`translate(${d*1.5}px,${b.height*.04}px) rotate(${rnd(-60,60)}deg)`,opacity:1,offset:.62,easing:'ease-in-out'},{transform:`translate(${d*.9}px,${b.height*.24}px) rotate(${rnd(-160,160)}deg)`,opacity:0}],{duration:rnd(1700,2400)}).onfinish=()=>m.remove()}};
-$('save').onclick=async()=>{const b=$('save');b.disabled=true;try{land();await load(S.pose,S.on);const o=mk(),t=mk();o.width=o.height=t.width=t.height=1200;const c=o.getContext('2d');paint(t.getContext('2d'),false,true);
+$('save').onclick=async()=>{const b=$('save');b.disabled=true;try{land();await load(S.pose,S.on);const o=mk(),t=mk();o.width=o.height=t.width=t.height=1200;const c=o.getContext('2d'),tc=t.getContext('2d');paint(tc,false,true);tc.globalCompositeOperation='destination-over';ground(tc);
   if(S.scene!=='none')backdrop(c,1200,1200,S.scene,PLAIN[S.scene]?null:await pack('s_'+S.scene).then(u=>pic('s_'+S.scene,u)));
   const z=PLAIN[S.scene]?1200:1128,x=(1200-z)/2,y=1200-z*.985-(PLAIN[S.scene]?-18:0);if(S.flip){c.translate(1200,0);c.scale(-1,1)}
   if(!PLAIN[S.scene]){const sh=$('shadow'),f=S.pose==='fly';c.globalAlpha=f?.26:.42;const w=z*.54*(f?.62:S.pose==='sleep'?1.12:1),h=z*.09*(f?.62:1);c.drawImage(sh,x+z*(S.pose==='warm'?.561:.48)-w/2,y+z*.86-h/2+(f?z*.036:0),w,h);c.globalAlpha=1}
