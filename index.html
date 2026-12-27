@@ -68,6 +68,8 @@ button:focus-visible{outline:3px solid var(--lotus);outline-offset:3px;border-ra
 .txt:hover{text-decoration-color:currentColor}
 .acts{display:flex;gap:24px;margin-top:4px}
 #tabs{display:none}
+.load{animation:load .8s ease-in-out infinite alternate}@keyframes load{to{opacity:.35}}
+#wait{position:absolute;left:0;right:0;top:44%;margin:0;text-align:center;font-size:24px;animation:late .5s 1s both}@keyframes late{from{opacity:0}}
 #bar{position:sticky;bottom:0;z-index:2;display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin:26px -30px 0;padding:14px 30px max(16px,env(safe-area-inset-bottom));background:linear-gradient(#0000,var(--tint) 26%)}
 #bar button{min-height:56px;border-radius:16px;border:2px solid var(--moss);font-size:21px;line-height:1.05;padding:6px 10px;background:#fff;transition:transform .25s var(--spring),background-color .3s}
 #bar #save{background:var(--moss);color:#fff}
@@ -97,7 +99,7 @@ button:focus-visible{outline:3px solid var(--lotus);outline-offset:3px;border-ra
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <main><section id="stage" data-pose="stand" aria-label="Филимон"><canvas id="bg"></canvas><canvas id="air"></canvas>
-<div id="actor"><img id="shadow" alt=""><div id="turn"><canvas id="floor" width="1200" height="1200"></canvas><div id="hop"><div id="body"><canvas id="bird" width="1200" height="1200" role="img" aria-label="Воробей Филимон"></canvas></div></div></div><button id="poke" aria-label="Погладить Филимона"></button></div></section>
+<p id="wait">Филимон уже летит к вам</p><div id="actor"><img id="shadow" alt=""><div id="turn"><canvas id="floor" width="1200" height="1200"></canvas><div id="hop"><div id="body"><canvas id="bird" width="1200" height="1200" role="img" aria-label="Воробей Филимон"></canvas></div></div></div><button id="poke" aria-label="Погладить Филимона"></button></div></section>
 <section id="sheet"><h1>Гардероб Филимона</h1><p>Нажмите на вещь, и воробей её наденет. Нажмите ещё раз, и снимет.</p>
 <div id="looks" class="tab" data-tab="Наряды" role="group" aria-label="Готовые наряды"></div>
 <div id="tabs" role="group" aria-label="Что поменять"></div>
@@ -183,9 +185,9 @@ let song=0;async function sing(loud){if(calm)return;const j=++song,n=2+(Math.ran
 const hop=(k,ms)=>calm?0:$('hop').animate(k,{duration:ms,easing:'ease-out'});
 const nudge=p=>hop([{transform:'none'},{transform:`scale(${1+.045*p},${1-.06*p}) translateY(${.4*p}%)`,offset:.28},{transform:`scale(${1-.02*p},${1+.03*p})`,offset:.6},{transform:'none'}],360);
 const jump=()=>hop([{transform:'none',easing:'ease-out'},{transform:'scale(1.09,.85)',offset:.2,easing:'cubic-bezier(.2,.7,.4,1)'},{transform:'translateY(-9%) scale(.95,1.07)',offset:.5,easing:'cubic-bezier(.6,0,.8,.4)'},{transform:'scale(1.07,.9)',offset:.76,easing:'ease-out'},{transform:'scale(.985,1.02)',offset:.9},{transform:'none'}],640);
-let poseJob=0;
+let poseJob=0;const busy=async(b,w)=>{b?.classList.add('load');try{return await w}finally{b?.classList.remove('load')}};   // пока грузится, кнопка мигает
 async function pose(p){
-  if(p===S.pose){jump();return}const j=++poseJob;await load(p,S.on);if(j!==poseJob)return;
+  if(p===S.pose){jump();return}const j=++poseJob;await busy(document.querySelector(`[data-p=${p}]`),load(p,S.on));if(j!==poseJob)return;
   await load(p,S.on);land();jump();await wait(150);if(j!==poseJob)return;
   if(!calm){ghost=mk();ghost.width=ghost.height=1200;ghost.getContext('2d').drawImage(cv,0,0)}
   /* письмо или веточку он перекладывает: из клюва на землю и обратно */
@@ -218,7 +220,7 @@ function wear(i,from){for(const k of[...S.on])if(k!==i&&GROUP[k]===GROUP[i]&&GRO
 let lookJob=0;
 async function look(sc,p,items,from){
   const j=++lookJob; for(const i of[...S.on])if(!items.includes(i))off(i);
-  if(sc!==S.scene){S.scene=sc;scene(sc)}marks();if(p!==S.pose)await pose(p);else poseJob++;
+  if(sc!==S.scene){S.scene=sc;scene(sc)}marks();if(p!==S.pose)await busy(from,pose(p));else poseJob++;
   for(const i of items){if(j!==lookJob)return;if(!S.on.has(i)||!shown.has(i))wear(i,from);await wait(150)}
 }
 
@@ -257,7 +259,7 @@ function size(){const r=$('stage').getBoundingClientRect(),d=Math.min(devicePixe
 new ResizeObserver(size).observe($('stage'));size();$('shadow').src=D.bits.shadow;marks();
 (async()=>{
   $('actor').style.opacity=0;await Promise.all([load('stand',['cap','bag','letter']),pack('s_post')]);scene('post');await wait(420);paint();
-  $('actor').style.opacity=1;if(!calm)$('hop').animate([{transform:'translateY(75%) scale(.9,1.1)',easing:'cubic-bezier(.2,.8,.4,1)'},{transform:'translateY(-7%) scale(.96,1.05)',offset:.55,easing:'cubic-bezier(.6,0,.8,.5)'},{transform:'scale(1.08,.9)',offset:.8,easing:'ease-out'},{transform:'none'}],{duration:780});
+  $('wait').remove();$('actor').style.opacity=1;if(!calm)$('hop').animate([{transform:'translateY(75%) scale(.9,1.1)',easing:'cubic-bezier(.2,.8,.4,1)'},{transform:'translateY(-7%) scale(.96,1.05)',offset:.55,easing:'cubic-bezier(.6,0,.8,.5)'},{transform:'scale(1.08,.9)',offset:.8,easing:'ease-out'},{transform:'none'}],{duration:780});
   await wait(760);for(const i of['cap','bag','letter']){if(!S.on.size||S.pose==='stand')wear(i);await wait(190)}
   await wait(1500);for(const k of[...Object.keys(D.poses),...D.looks.map(l=>'s_'+l[0])])await pack(k).catch(()=>0)
 })();
